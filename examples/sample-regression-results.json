@@ -1,0 +1,174 @@
+{
+  "summary": {
+    "total": 20,
+    "passed": 18,
+    "failed": 2,
+    "pass_rate": "90.0%",
+    "duration_seconds": 67
+  },
+  "modules": [
+    {
+      "name": "Resource Management",
+      "cases": [
+        {
+          "id": "tc-RM001",
+          "name": "Page load — table and key elements visible",
+          "priority": "P0",
+          "status": "PASS",
+          "duration_ms": 2100
+        },
+        {
+          "id": "tc-RM002",
+          "name": "Create resource — happy path with all fields",
+          "priority": "P0",
+          "status": "PASS",
+          "duration_ms": 3400
+        },
+        {
+          "id": "tc-RM003",
+          "name": "Edit resource — modal pre-fill verification",
+          "priority": "P0",
+          "status": "PASS",
+          "duration_ms": 2800
+        },
+        {
+          "id": "tc-RM004",
+          "name": "Delete resource — confirmation + data removed",
+          "priority": "P0",
+          "status": "PASS",
+          "duration_ms": 2200
+        },
+        {
+          "id": "tc-RM005",
+          "name": "Cancel create — no data persisted",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 1800
+        },
+        {
+          "id": "tc-RM006",
+          "name": "Required field — empty submit shows error",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 1500
+        },
+        {
+          "id": "tc-RM007",
+          "name": "Name boundary — 50 chars accepted",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 1200
+        },
+        {
+          "id": "tc-RM008",
+          "name": "Name boundary — 51 chars rejected",
+          "priority": "P1",
+          "status": "FAIL",
+          "duration_ms": 1300,
+          "error": "Expected validation error, but form submitted successfully"
+        },
+        {
+          "id": "tc-RM009",
+          "name": "Search — keyword matches filtered correctly",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 1600
+        },
+        {
+          "id": "tc-RM010",
+          "name": "Search — no results shows empty state",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 1100
+        },
+        {
+          "id": "tc-RM011",
+          "name": "Pagination — page 2 loads correctly",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 1400
+        },
+        {
+          "id": "tc-RM012",
+          "name": "Status toggle — enable/disable via API",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 900
+        },
+        {
+          "id": "tc-RM013",
+          "name": "Sort — newest first by default",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 800
+        },
+        {
+          "id": "tc-RM014",
+          "name": "XSS — script tag escaped in display",
+          "priority": "P2",
+          "status": "PASS",
+          "duration_ms": 1000
+        },
+        {
+          "id": "tc-RM015",
+          "name": "Duplicate name — error message shown",
+          "priority": "P2",
+          "status": "PASS",
+          "duration_ms": 1500
+        },
+        {
+          "id": "tc-RM016",
+          "name": "Max capacity — zero value rejected",
+          "priority": "P2",
+          "status": "PASS",
+          "duration_ms": 700
+        },
+        {
+          "id": "tc-RM017",
+          "name": "Max capacity — boundary max 100 accepted",
+          "priority": "P2",
+          "status": "PASS",
+          "duration_ms": 800
+        },
+        {
+          "id": "tc-RM018",
+          "name": "Max capacity — 101 rejected",
+          "priority": "P2",
+          "status": "FAIL",
+          "duration_ms": 900,
+          "error": "Expected rejection at 101, but value was accepted"
+        },
+        {
+          "id": "tc-RM019",
+          "name": "API create + UI verify display",
+          "priority": "P1",
+          "status": "PASS",
+          "duration_ms": 2000
+        },
+        {
+          "id": "tc-RM020",
+          "name": "Cleanup — all test data removed",
+          "priority": "P2",
+          "status": "PASS",
+          "duration_ms": 600
+        }
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "id": "tc-RM008",
+      "name": "Name boundary — 51 chars rejected",
+      "expected": "Validation error: name exceeds 50 character limit",
+      "actual": "Form submitted successfully with 51 characters",
+      "screenshot": "screenshots/tc-RM008-fail.png"
+    },
+    {
+      "id": "tc-RM018",
+      "name": "Max capacity — 101 rejected",
+      "expected": "Validation error: value must be <= 100",
+      "actual": "Value 101 was accepted and saved",
+      "screenshot": "screenshots/tc-RM018-fail.png"
+    }
+  ]
+}
