@@ -13,6 +13,56 @@ prerequisites:
 
 # QA Autopilot — AI-Driven Full-Cycle Webapp Testing
 
+## ⛔ MANDATORY EXECUTION GATES — Read Before Anything Else
+
+This skill orchestrates **two CLI tools** (agent-browser + Playwright). Reading these docs is NOT the same as running them. If you skip the gates below and jump straight to writing Playwright tests, the pipeline has failed — even if your tests pass.
+
+The gates are checkpoint **files** you must produce in order. At every phase, ask yourself: "Does the expected evidence file exist?" If not, you haven't done that phase.
+
+### Gate 1 — agent-browser CLI is reachable
+
+```bash
+agent-browser --version
+```
+Must print a version. If `command not found`, run `npm i -g agent-browser && agent-browser install` and retry. Do NOT fall back to pure Playwright — the Recon/Explore phases depend on agent-browser.
+
+### Gate 2 — Phase 1 Recon evidence
+
+After Phase 1, these files MUST exist in the output directory (default `./test-output`):
+
+- `recon.png` — annotated screenshot of the target page
+- `recon-snapshot.txt` — accessibility tree from `snapshot -i`
+
+**Shortcut**: run the bundled preflight script to produce both in one shot:
+```bash
+bash {SKILL_DIR}/scripts/preflight.sh <URL> [OUTPUT_DIR]
+```
+If `recon.png` is missing when you reach Phase 3, you skipped Recon. Restart from Phase 1.
+
+### Gate 3 — Phase 2 Explore evidence
+
+After Phase 2, this file MUST exist:
+
+- `dogfood-report.md` — exploratory bug list from agent-browser dogfood session
+
+If missing when you reach Phase 4, the Explore phase was skipped. Do NOT write Playwright scripts yet.
+
+### Gate 4 — Final self-check before declaring "done"
+
+Before telling the user the task is complete, output this checklist with actual file checks:
+
+- [ ] `./test-output/recon.png` exists
+- [ ] `./test-output/recon-snapshot.txt` exists
+- [ ] `./test-output/dogfood-report.md` exists (unless `--mode regression`)
+- [ ] `./test-output/test-cases.md` exists
+- [ ] `./test-output/results.json` exists
+
+If any box is unchecked, state which phase was skipped and why — do not claim success.
+
+> **Why these gates exist**: This skill previously failed in practice because the AI read the docs, then skipped agent-browser entirely and wrote Playwright tests directly. The evidence files make the skipped phases visible.
+
+---
+
 One command. AI explores your app like a human tester, finds bugs, generates test cases, writes Playwright scripts, and delivers a full report.
 
 Works with **any AI coding agent**: Claude Code, Cursor, Codex, Continue, Windsurf, Gemini CLI, Copilot CLI.
@@ -96,6 +146,24 @@ Phase 1: Recon ──→ Phase 2: Explore ──→ Phase 3: Plan ──→ Phas
 
 **Do NOT guess selectors from source code.** Use agent-browser to see the actual rendered page.
 
+### Recommended: one-shot preflight script
+
+The bundled `scripts/preflight.sh` runs every required recon step and verifies the evidence files exist:
+
+```bash
+bash {SKILL_DIR}/scripts/preflight.sh <URL> [./test-output]
+```
+
+`{SKILL_DIR}` is the qa-autopilot skill base directory. The script produces:
+
+- `./test-output/recon.png` — annotated screenshot (required by Gate 2)
+- `./test-output/recon-snapshot.txt` — accessibility tree (required by Gate 2)
+- `./test-output/recon-errors.txt` — console errors
+
+It exits non-zero if agent-browser is missing or if the evidence files weren't produced — use it to fail fast.
+
+### Or run the steps manually
+
 ```bash
 # 1. Load agent-browser skill (required every time)
 agent-browser skills get agent-browser
@@ -105,14 +173,14 @@ agent-browser --session qa-recon open {URL}
 agent-browser --session qa-recon wait --load networkidle
 
 # 3. Accessibility tree snapshot — get real buttons, inputs, table structure
-agent-browser --session qa-recon snapshot -i
+agent-browser --session qa-recon snapshot -i > ./test-output/recon-snapshot.txt
 # Output: @e1 [button] "Create", @e2 [input placeholder="Search"], @e3 [table]...
 
 # 4. Annotated screenshot — see what the page actually looks like
 agent-browser --session qa-recon screenshot --annotate ./test-output/recon.png
 
 # 5. Check console errors
-agent-browser --session qa-recon errors
+agent-browser --session qa-recon errors > ./test-output/recon-errors.txt
 
 # 6. Close
 agent-browser --session qa-recon close
